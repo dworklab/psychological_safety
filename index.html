@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>팀 심리적 안전감 진단</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: #f0f4ff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(80, 100, 200, 0.10);
+      max-width: 600px;
+      width: 100%;
+      padding: 40px 36px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header .icon { font-size: 2.4rem; margin-bottom: 12px; }
+
+    .header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      line-height: 1.4;
+    }
+
+    .header p {
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .questions { display: flex; flex-direction: column; gap: 16px; }
+
+    .question-item {
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .question-item.answered { border-color: #6366f1; background: #f5f5ff; }
+
+    .question-text {
+      font-size: 0.975rem;
+      color: #1f2937;
+      font-weight: 500;
+      margin-bottom: 14px;
+      line-height: 1.6;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .question-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      background: #6366f1;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .choices { display: flex; gap: 10px; }
+
+    .choice-btn {
+      flex: 1;
+      padding: 10px 0;
+      border-radius: 10px;
+      border: 2px solid #e5e7eb;
+      background: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #6b7280;
+    }
+
+    .choice-btn:hover { border-color: #a5b4fc; background: #eef2ff; }
+
+    .choice-btn.selected-o {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .choice-btn.selected-x {
+      border-color: #ef4444;
+      background: #fff1f2;
+      color: #dc2626;
+    }
+
+    .submit-wrap { margin-top: 28px; text-align: center; }
+
+    .submit-btn {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 48px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .submit-btn.active { opacity: 1; pointer-events: auto; }
+    .submit-btn.active:hover { background: #4f46e5; }
+
+    .progress-bar-wrap { margin-bottom: 28px; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #6366f1;
+      border-radius: 99px;
+      transition: width 0.3s;
+      width: 0%;
+    }
+
+    /* Result */
+    .result { display: none; text-align: center; }
+
+    .result .result-icon { font-size: 3rem; margin-bottom: 16px; }
+
+    .result .result-level {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #1a1a2e;
+      line-height: 1.4;
+    }
+
+    .result .result-score {
+      font-size: 0.925rem;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    .result .result-desc {
+      background: #f5f5ff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      font-size: 0.95rem;
+      color: #374151;
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    .result-bar-wrap { margin: 20px 0 24px; }
+
+    .result-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .result-bar {
+      height: 14px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .result-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.9s cubic-bezier(.4,0,.2,1);
+    }
+
+    .level-high .result-bar-fill { background: #10b981; }
+    .level-mid  .result-bar-fill { background: #f59e0b; }
+    .level-low  .result-bar-fill { background: #ef4444; }
+
+    .retry-btn {
+      margin-top: 28px;
+      background: #f3f4f6;
+      color: #4b5563;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 36px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .retry-btn:hover { background: #e5e7eb; }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <!-- Quiz -->
+    <div id="quiz">
+      <div class="header">
+        <div class="icon">🔍</div>
+        <h1>우리 팀 심리적 안전감 진단</h1>
+        <p>각 문항을 읽고 우리 팀에 해당하면 <strong>O</strong>, 그렇지 않으면 <strong>X</strong>를 선택하세요.</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span>진행률</span>
+          <span id="progress-text">0 / 8</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="questions" id="questions"></div>
+
+      <div class="submit-wrap">
+        <button class="submit-btn" id="submit-btn" onclick="showResult()">진단 결과 보기</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result" id="result">
+      <div class="result-icon" id="result-icon"></div>
+      <div class="result-level" id="result-level"></div>
+      <div class="result-score" id="result-score"></div>
+      <div class="result-bar-wrap">
+        <div class="result-bar-label">
+          <span>심리적 안전감 지수</span>
+          <span id="result-pct"></span>
+        </div>
+        <div class="result-bar">
+          <div class="result-bar-fill" id="result-bar-fill"></div>
+        </div>
+      </div>
+      <div class="result-desc" id="result-desc"></div>
+      <button class="retry-btn" onclick="retry()">다시 진단하기</button>
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      "자신의 목소리를 자유롭게 낼 수 있다.",
+      "실수를 하더라도 비난받지 않는다.",
+      "문제 상황이나 의견 충돌에 대해 편하게 이야기할 수 있다.",
+      "크고 작은 문제를 숨기지 않고 드러내어 적극적으로 해결책을 찾는다.",
+      "동료의 개성과 역량을 소중히 여긴다.",
+      "내 의견과 아이디어를 솔직하게 표현하는 것이 환영받는 분위기다.",
+      "필요할 때 동료에게 어렵지 않게 도움을 요청할 수 있다.",
+      "나와 다른 의견도 열린 마음으로 받아들일 수 있다.",
+    ];
+
+    const answers = new Array(questions.length).fill(null);
+
+    function buildQuestions() {
+      const container = document.getElementById('questions');
+      questions.forEach((q, i) => {
+        const item = document.createElement('div');
+        item.className = 'question-item';
+        item.id = `q-${i}`;
+        item.innerHTML = `
+          <div class="question-text">
+            <span class="question-num">${i + 1}</span>
+            <span>${q}</span>
+          </div>
+          <div class="choices">
+            <button class="choice-btn" onclick="select(${i}, 'O')">⭕</button>
+            <button class="choice-btn" onclick="select(${i}, 'X')">❌</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function select(index, value) {
+      answers[index] = value;
+
+      const item = document.getElementById(`q-${index}`);
+      item.classList.add('answered');
+      const btns = item.querySelectorAll('.choice-btn');
+      btns[0].className = 'choice-btn' + (value === 'O' ? ' selected-o' : '');
+      btns[1].className = 'choice-btn' + (value === 'X' ? ' selected-x' : '');
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const done = answers.filter(a => a !== null).length;
+      const total = questions.length;
+      document.getElementById('progress-text').textContent = `${done} / ${total}`;
+      document.getElementById('progress-fill').style.width = `${(done / total) * 100}%`;
+
+      const btn = document.getElementById('submit-btn');
+      if (done === total) btn.classList.add('active');
+      else btn.classList.remove('active');
+    }
+
+    function showResult() {
+      const oCount = answers.filter(a => a === 'O').length;
+      const total = questions.length;
+      const pct = Math.round((oCount / total) * 100);
+
+      let icon, level, desc, colorClass;
+
+      if (oCount >= 7) {
+        icon = '🌟';
+        level = '매우 높은 심리적 안전감';
+        colorClass = 'level-high';
+        desc = `우리 팀은 서로를 신뢰하고 솔직하게 소통하는 문화가 잘 형성되어 있습니다.<br><br>
+구성원 모두가 자유롭게 의견을 나누고 실수를 두려워하지 않는 환경 덕분에, 창의적인 아이디어가 활발히 오가고 문제를 빠르게 해결할 수 있는 강한 팀이 되고 있습니다.<br><br>
+이 문화를 꾸준히 유지하고 발전시켜 나가세요.`;
+      } else if (oCount >= 5) {
+        icon = '💛';
+        level = '중간 단계의 심리적 안전감';
+        colorClass = 'level-mid';
+        desc = `우리 팀은 어느 정도 심리적 안전감을 갖추고 있지만, 아직 개선의 여지가 있습니다.<br><br>
+일부 구성원이 자신의 생각을 표현하거나 도움을 요청하는 데 어려움을 느낄 수 있습니다. X로 표시한 항목들을 중심으로 팀 내에서 열린 대화를 나눠 보세요.<br><br>
+작은 변화와 노력이 쌓여 더 건강한 팀 문화를 만들 수 있습니다.`;
+      } else {
+        icon = '🔶';
+        level = '심리적 안전감을 높이기 위한\n노력이 필요합니다';
+        colorClass = 'level-low';
+        desc = `현재 우리 팀은 구성원들이 자신의 의견을 자유롭게 표현하거나 도움을 요청하기 어려운 환경일 수 있습니다.<br><br>
+심리적 안전감은 팀의 성과와 구성원의 성장에 직접적인 영향을 줍니다. 비난 없는 피드백 문화, 실수를 학습의 기회로 바라보는 시각, 다양한 의견을 환영하는 분위기를 함께 만들어 가는 것이 중요합니다.<br><br>
+팀 전체가 이 결과를 공유하고, 한 가지 항목부터 함께 개선해 나가길 권장합니다.`;
+      }
+
+      document.getElementById('quiz').style.display = 'none';
+
+      const result = document.getElementById('result');
+      result.className = `result ${colorClass}`;
+      result.style.display = 'block';
+
+      document.getElementById('result-icon').textContent = icon;
+      document.getElementById('result-level').textContent = level;
+      document.getElementById('result-score').textContent = `O ${oCount}개 · X ${total - oCount}개`;
+      document.getElementById('result-pct').textContent = `${pct}%`;
+      document.getElementById('result-desc').innerHTML = desc;
+
+      setTimeout(() => {
+        document.getElementById('result-bar-fill').style.width = `${pct}%`;
+      }, 100);
+    }
+
+    function retry() {
+      answers.fill(null);
+      document.getElementById('questions').innerHTML = '';
+      document.getElementById('result-bar-fill').style.width = '0%';
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('quiz').style.display = 'block';
+      buildQuestions();
+      updateProgress();
+    }
+
+    buildQuestions();
+    updateProgress();
+  </script>
+</body>
+</html>
